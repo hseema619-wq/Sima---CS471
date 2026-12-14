@@ -1,0 +1,32 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Delete Image</title>
+</head>
+<body>
+{% include 'usermodule/messages.html' %}
+
+{% include 'usermodule/auth_links.html' %}
+
+<h1>Delete Image</h1>
+
+<p>
+    Are you sure you want to delete
+    <strong>{{ item.title }}</strong>?
+</p>
+
+<form method="POST">
+    {% csrf_token %}
+
+    <button type="submit">Yes, Delete</button>
+</form>
+
+<br>
+
+<a href="{% url 'lab11_task3_list' %}">
+    Cancel
+</a>
+
+</body>
+</html>

@@ -1,0 +1,64 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Images - Task 3</title>
+</head>
+<body>
+{% include 'usermodule/messages.html' %}
+
+{% include 'usermodule/auth_links.html' %}
+
+<h1>Image Records</h1>
+
+<a href="{% url 'lab11_task3_add' %}">
+    Add New Image
+</a>
+
+<hr>
+
+<table border="1" cellpadding="10">
+
+    <tr>
+        <th>ID</th>
+        <th>Title</th>
+        <th>Description</th>
+        <th>Image</th>
+        <th>Actions</th>
+    </tr>
+
+    {% for item in items %}
+    <tr>
+        <td>{{ item.id }}</td>
+        <td>{{ item.title }}</td>
+        <td>{{ item.description }}</td>
+
+        <td>
+            <img src="{{ item.image.url }}"
+                 width="150"
+                 alt="{{ item.title }}">
+        </td>
+
+        <td>
+            <a href="{% url 'lab11_task3_edit' item.id %}">
+                Edit
+            </a>
+
+            |
+
+            <a href="{% url 'lab11_task3_delete' item.id %}">
+                Delete
+            </a>
+        </td>
+    </tr>
+
+    {% empty %}
+    <tr>
+        <td colspan="5">No images available.</td>
+    </tr>
+    {% endfor %}
+
+</table>
+
+</body>
+</html>

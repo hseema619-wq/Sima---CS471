@@ -1,0 +1,29 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ title }}</title>
+</head>
+<body>
+{% include 'usermodule/messages.html' %}
+
+{% include 'usermodule/auth_links.html' %}
+
+<h1>{{ title }} - Many-to-Many</h1>
+
+<form method="POST">
+    {% csrf_token %}
+
+    {{ form.as_p }}
+
+    <button type="submit">Save Student</button>
+</form>
+
+<br>
+
+<a href="{% url 'lab11_task2_list' %}">
+    Back to Students List
+</a>
+
+</body>
+</html>

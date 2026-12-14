@@ -1,7 +1,12 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect, get_object_or_404
 from django.http import HttpResponse
 from .models import Book, Address, Publisher, Author
 from django.db.models import Q, Count, Sum, Avg, Max, Min, OuterRef, Subquery
+from .forms import BookForm
+from .models import Student, Student2, Address2, PhotoItem
+from .forms import StudentForm, Student2Form, PhotoItemForm
+
+from django.contrib.auth.decorators import login_required
 
 
 def index2(request, val1=0):  # add the view function (index2)
@@ -90,7 +95,7 @@ def simple_query(request):# lab7
  return render(request, 'bookmodule/bookList.html', {'books': mybooks})
 
 def complex_query(request):#lab7 task4
- mybooks = books = Book.objects.filter(author__isnull=False).filter(title__icontains='and').filter(
+ mybooks = books = Book.objects.filter(author__isnull=False).filter(title__icontains='system').filter(
   edition__gte=2).exclude(price__lte=100)[:10]
  if len(mybooks) >= 1:
   return render(request, 'bookmodule/bookList.html', {'books': mybooks})
@@ -220,3 +225,351 @@ def lab9_task6(request):
 
  return render(request, 'bookmodule/lab9_task6.html',
                {'publishers': publishers})
+
+#lab 10 part1
+
+def lab10_listbooks(request):
+ books = Book.objects.all()
+ return render(request, 'bookmodule/lab10_listbooks.html', {'books': books})
+
+
+def lab10_addbook(request):
+ if request.method == 'POST':
+  title = request.POST.get('title')
+  author = request.POST.get('author')
+  price = request.POST.get('price')
+  edition = request.POST.get('edition')
+  quantity = request.POST.get('quantity')
+  rating = request.POST.get('rating')
+
+  Book.objects.create(
+   title=title,
+   author=author,
+   price=price,
+   edition=edition,
+   quantity=quantity,
+   rating=rating
+  )
+
+  return redirect('lab10_listbooks')
+
+ return render(request, 'bookmodule/lab10_addbook.html')
+
+
+def lab10_editbook(request, id):
+ book = get_object_or_404(Book, id=id)
+
+ if request.method == 'POST':
+  book.title = request.POST.get('title')
+  book.author = request.POST.get('author')
+  book.price = request.POST.get('price')
+  book.edition = request.POST.get('edition')
+  book.quantity = request.POST.get('quantity')
+  book.rating = request.POST.get('rating')
+
+  book.save()
+
+  return redirect('lab10_listbooks')
+
+ return render(request, 'bookmodule/lab10_editbook.html',
+               {'book': book})
+
+
+def lab10_deletebook(request, id):
+ book = get_object_or_404(Book, id=id)
+
+ if request.method == 'POST':
+  book.delete()
+  return redirect('lab10_listbooks')
+
+ return render(request, 'bookmodule/lab10_deletebook.html',
+               {'book': book})
+
+
+#lab 10 part2
+
+# Task 1: List Books
+def lab10_part2_listbooks(request):
+    books = Book.objects.all()
+
+    return render(request, 'bookmodule/lab10_part2_listbooks.html', {
+        'books': books
+    })
+
+
+# Task 2: Add Book
+def lab10_part2_addbook(request):
+
+    if request.method == 'POST':
+        form = BookForm(request.POST)
+
+        if form.is_valid():
+            form.save()
+            return redirect('lab10_part2_listbooks')
+
+    else:
+        form = BookForm()
+
+    return render(request, 'bookmodule/lab10_part2_addbook.html', {
+        'form': form
+    })
+
+
+# Task 3: Edit Book
+def lab10_part2_editbook(request, id):
+
+    book = get_object_or_404(Book, id=id)
+
+    if request.method == 'POST':
+        form = BookForm(request.POST, instance=book)
+
+        if form.is_valid():
+            form.save()
+            return redirect('lab10_part2_listbooks')
+
+    else:
+        form = BookForm(instance=book)
+
+    return render(request, 'bookmodule/lab10_part2_editbook.html', {
+        'form': form,
+        'book': book
+    })
+
+
+# Task 4: Delete Book
+def lab10_part2_deletebook(request, id):
+
+    book = get_object_or_404(Book, id=id)
+
+    if request.method == 'POST':
+        book.delete()
+        return redirect('lab10_part2_listbooks')
+
+    return render(request, 'bookmodule/lab10_part2_deletebook.html', {
+        'book': book
+    })
+
+
+
+# ==================================
+# LAB 11 - TASK 1
+# One-to-Many Relationship
+# ==================================
+@login_required
+def lab11_task1_list(request):
+    students = Student.objects.all()
+
+    return render(
+        request,
+        'bookmodule/lab11_task1_list.html',
+        {'students': students}
+    )
+
+@login_required
+def lab11_task1_add(request):
+
+    if request.method == 'POST':
+        form = StudentForm(request.POST)
+
+        if form.is_valid():
+            form.save()
+            return redirect('lab11_task1_list')
+
+    else:
+        form = StudentForm()
+
+    return render(
+        request,
+        'bookmodule/lab11_task1_form.html',
+        {'form': form, 'title': 'Add Student'}
+    )
+
+@login_required
+def lab11_task1_edit(request, id):
+
+    student = get_object_or_404(Student, id=id)
+
+    if request.method == 'POST':
+        form = StudentForm(request.POST, instance=student)
+
+        if form.is_valid():
+            form.save()
+            return redirect('lab11_task1_list')
+
+    else:
+        form = StudentForm(instance=student)
+
+    return render(
+        request,
+        'bookmodule/lab11_task1_form.html',
+        {'form': form, 'title': 'Edit Student'}
+    )
+
+@login_required
+def lab11_task1_delete(request, id):
+
+    student = get_object_or_404(Student, id=id)
+
+    if request.method == 'POST':
+        student.delete()
+        return redirect('lab11_task1_list')
+
+    return render(
+        request,
+        'bookmodule/lab11_task1_delete.html',
+        {'student': student}
+    )
+
+
+# ==================================
+# LAB 11 - TASK 2
+# Many-to-Many Relationship
+# ==================================
+@login_required
+def lab11_task2_list(request):
+
+    students = Student2.objects.all()
+
+    return render(
+        request,
+        'bookmodule/lab11_task2_list.html',
+        {'students': students}
+    )
+
+@login_required
+def lab11_task2_add(request):
+
+    if request.method == 'POST':
+        form = Student2Form(request.POST)
+
+        if form.is_valid():
+            form.save()
+            return redirect('lab11_task2_list')
+
+    else:
+        form = Student2Form()
+
+    return render(
+        request,
+        'bookmodule/lab11_task2_form.html',
+        {'form': form, 'title': 'Add Student'}
+    )
+
+@login_required
+def lab11_task2_edit(request, id):
+
+    student = get_object_or_404(Student2, id=id)
+
+    if request.method == 'POST':
+        form = Student2Form(
+            request.POST,
+            instance=student
+        )
+
+        if form.is_valid():
+            form.save()
+            return redirect('lab11_task2_list')
+
+    else:
+        form = Student2Form(instance=student)
+
+    return render(
+        request,
+        'bookmodule/lab11_task2_form.html',
+        {'form': form, 'title': 'Edit Student'}
+    )
+
+@login_required
+def lab11_task2_delete(request, id):
+
+    student = get_object_or_404(Student2, id=id)
+
+    if request.method == 'POST':
+        student.delete()
+        return redirect('lab11_task2_list')
+
+    return render(
+        request,
+        'bookmodule/lab11_task2_delete.html',
+        {'student': student}
+    )
+
+
+# ==================================
+# LAB 11 - TASK 3
+# Image Handling
+# ==================================
+@login_required
+def lab11_task3_list(request):
+
+    items = PhotoItem.objects.all()
+
+    return render(
+        request,
+        'bookmodule/lab11_task3_list.html',
+        {'items': items}
+    )
+
+@login_required
+def lab11_task3_add(request):
+
+    if request.method == 'POST':
+        form = PhotoItemForm(
+            request.POST,
+            request.FILES
+        )
+
+        if form.is_valid():
+            form.save()
+            return redirect('lab11_task3_list')
+
+    else:
+        form = PhotoItemForm()
+
+    return render(
+        request,
+        'bookmodule/lab11_task3_form.html',
+        {'form': form, 'title': 'Add Image'}
+    )
+
+@login_required
+def lab11_task3_edit(request, id):
+
+    item = get_object_or_404(PhotoItem, id=id)
+
+    if request.method == 'POST':
+        form = PhotoItemForm(
+            request.POST,
+            request.FILES,
+            instance=item
+        )
+
+        if form.is_valid():
+            form.save()
+            return redirect('lab11_task3_list')
+
+    else:
+        form = PhotoItemForm(instance=item)
+
+    return render(
+        request,
+        'bookmodule/lab11_task3_form.html',
+        {'form': form, 'title': 'Edit Image'}
+    )
+
+@login_required
+def lab11_task3_delete(request, id):
+
+    item = get_object_or_404(PhotoItem, id=id)
+
+    if request.method == 'POST':
+        item.delete()
+        return redirect('lab11_task3_list')
+
+    return render(
+        request,
+        'bookmodule/lab11_task3_delete.html',
+        {'item': item}
+    )
+
+

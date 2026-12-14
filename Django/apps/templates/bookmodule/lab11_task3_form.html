@@ -1,0 +1,32 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ title }}</title>
+</head>
+<body>
+{% include 'usermodule/messages.html' %}
+
+{% include 'usermodule/auth_links.html' %}
+
+<h1>{{ title }}</h1>
+
+<form method="POST"
+      enctype="multipart/form-data">
+
+    {% csrf_token %}
+
+    {{ form.as_p }}
+
+    <button type="submit">Save</button>
+
+</form>
+
+<br>
+
+<a href="{% url 'lab11_task3_list' %}">
+    Back to Image List
+</a>
+
+</body>
+</html>

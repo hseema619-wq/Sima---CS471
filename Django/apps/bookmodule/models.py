@@ -42,3 +42,46 @@ class Student(models.Model):
 
     def __str__(self):
         return self.name
+
+
+# ==================================
+# LAB 11 - TASK 2
+# Many-to-Many Relationship
+# ==================================
+
+class Address2(models.Model):
+    city = models.CharField(max_length=100)
+
+    def __str__(self):
+        return self.city
+
+
+class Student2(models.Model):
+    name = models.CharField(max_length=100)
+    age = models.IntegerField()
+
+    addresses = models.ManyToManyField(
+        Address2,
+        related_name='students'
+    )
+
+    def __str__(self):
+        return self.name
+
+
+# ==================================
+# LAB 11 - TASK 3
+# Image Handling
+# ==================================
+
+class PhotoItem(models.Model):
+    title = models.CharField(max_length=100)
+
+    description = models.TextField()
+
+    image = models.ImageField(
+        upload_to='student_images/'
+    )
+
+    def __str__(self):
+        return self.title
